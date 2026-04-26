@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>⚡ ULTRA INDEXER - Dexer Clone</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ ULTRA-FAST INDEXER</h1>
+        <p>Dexer Clone | 30 Secs | FREE Forever</p>
+        
+        <div class="input-group">
+            <input type="url" id="urlInput" placeholder="https://yoursite.com">
+            <button onclick="ultraIndex()">🚀 INDEX NOW</button>
+            <button onclick="downloadPage()">💾 DOWNLOAD + INDEX</button>
+        </div>
+        
+        <div id="result" class="result hidden">
+            <h3 id="status">Processing...</h3>
+            <div id="progress"></div>
+            <button onclick="verifyLive()" class="verify-btn">🔍 VERIFY LIVE</button>
+        </div>
+    </div>
+
+    <script>
+        async function ultraIndex() {
+            const url = document.getElementById('urlInput').value;
+            const result = document.getElementById('result');
+            
+            result.classList.remove('hidden');
+            document.getElementById('status').innerHTML = '🚀 Mass pinging 60+ services...';
+            
+            const res = await fetch('/api/ultra-index', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({url})
+            });
+            
+            const data = await res.json();
+            document.getElementById('status').innerHTML = `
+                ✅ ${data.pings} pings sent!<br>
+                📊 Status: ${data.status}<br>
+                🎯 URL: ${data.url}
+            `;
+        }
+        
+        async function verifyLive() {
+            const url = document.getElementById('urlInput').value;
+            const res = await fetch(`/api/verify/${encodeURIComponent(url)}`);
+            const data = await res.json();
+            document.getElementById('status').innerHTML += `<br>🔍 LIVE: ${data.status}`;
+        }
+        
+        async function downloadPage() {
+            const url = document.getElementById('urlInput').value;
+            // Download via Python script (desktop app)
+            window.location.href = `python downloader.py --url=${url}`;
+            setTimeout(ultraIndex, 2000); // Auto-index after download
+        }
+    </script>
+</body>
+</html>
